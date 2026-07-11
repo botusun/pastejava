@@ -8,7 +8,7 @@
 		<version>3.5.3</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.pastejava</groupId>
+	<groupId>com.voidcode.pastejava</groupId>
 	<artifactId>pastejava</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>pastejava</name>
