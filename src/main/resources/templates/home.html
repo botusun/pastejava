@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pastego</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/home.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <span class="eyebrow">Self-hosted · CLI &amp; Browser</span>
+      <h1 class="title">Paste it. <em>Share</em> it.<br>Let it <em>vanish</em>.</h1>
+      <p class="lede">Post from a terminal or from the browser. Raw bodies from <code>curl</code> work directly; browser uploads land on a shareable page with a QR code and a direct link.</p>
+      <div class="hero-tags">
+        <span class="tag">Text</span>
+        <span class="tag">Files</span>
+        <span class="tag">TTL expiry</span>
+        <span class="tag">Burn after read</span>
+        <span class="tag">Password lock</span>
+      </div>
+      <div class="cli-wrap">
+        <pre class="cli">curl -F 'file=@example.txt' \
+  https://paste.voidcode.com/</pre>
+        <button class="copy-cli" type="button">Copy</button>
+      </div>
+    </header>
+
+    <main class="composer">
+      <div class="composer-head">
+        <div>
+          <span class="form-kicker">Create</span>
+          <h2>New paste</h2>
+        </div>
+        <span class="size-pill">10 MiB max</span>
+      </div>
+      <div class="error" th:if="${error}" th:text="${error}"></div>
+      <form id="paste-form" method="post" action="/" enctype="multipart/form-data">
+        <div class="field">
+          <label class="field-label" for="content">Paste text</label>
+          <textarea id="content" name="content" placeholder="Logs, code, notes..."></textarea>
+        </div>
+        <div class="upload" id="drop-zone">
+          <label class="file-label">
+            <input type="file" name="file" id="file-input">
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13V4"/>
+                <path d="M6.5 7.5 10 4l3.5 3.5"/>
+                <path d="M4 13v2.5c0 .8.7 1.5 1.5 1.5h9c.8 0 1.5-.7 1.5-1.5V13"/>
+              </svg>
+            </span>
+            <span class="file-name" id="file-name">Click or drag a file here</span>
+          </label>
+        </div>
+        <div class="upload-progress" id="upload-progress" hidden>
+          <div class="upload-progress-top">
+            <span id="upload-status">Uploading</span>
+            <span id="upload-percent">0%</span>
+          </div>
+          <div class="upload-progress-track">
+            <div class="upload-progress-fill" id="upload-progress-fill"></div>
+          </div>
+        </div>
+        <div class="button-row">
+          <button type="submit"><span>Publish</span></button>
+          <select class="select-ttl" name="ttl">
+            <option value="1h">1 hour</option>
+            <option value="1d">1 day</option>
+            <option value="7d" selected>7 days</option>
+            <option value="30d">30 days</option>
+          </select>
+          <select class="select-lang" name="language">
+            <option value="">Language</option>
+            <option value="bash">Bash</option>
+            <option value="c">C</option>
+            <option value="cpp">C++</option>
+            <option value="csharp">C#</option>
+            <option value="css">CSS</option>
+            <option value="diff">Diff</option>
+            <option value="go">Go</option>
+            <option value="html">HTML</option>
+            <option value="java">Java</option>
+            <option value="javascript">JavaScript</option>
+            <option value="json">JSON</option>
+            <option value="kotlin">Kotlin</option>
+            <option value="markdown">Markdown</option>
+            <option value="php">PHP</option>
+            <option value="python">Python</option>
+            <option value="ruby">Ruby</option>
+            <option value="rust">Rust</option>
+            <option value="sql">SQL</option>
+            <option value="swift">Swift</option>
+            <option value="typescript">TypeScript</option>
+            <option value="xml">XML</option>
+            <option value="yaml">YAML</option>
+          </select>
+        </div>
+        <div class="form-options">
+          <label class="burn-check">
+            <input type="checkbox" name="burn" value="1">
+            Burn after reading
+          </label>
+          <label class="pass-label">
+            <svg class="pass-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="8" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+            <input class="pass-input" type="password" name="password" placeholder="Password (optional)">
+          </label>
+        </div>
+        <p class="form-hint">Max 10 MiB · Files auto-detect language</p>
+      </form>
+    </main>
+  </div>
+  <script>
+    (function() {
+      var pre = document.querySelector('.cli');
+      pre.textContent = pre.textContent.replace(/https?:\/\/[^\s/]+/, window.location.origin);
+    })();
+
+    document.querySelector('.copy-cli').addEventListener('click', function() {
+      var btn = this;
+      navigator.clipboard.writeText(document.querySelector('.cli').textContent.trim()).then(function() {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(function() { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+      });
+    });
+
+    var fileInput = document.getElementById('file-input');
+    var fileName  = document.getElementById('file-name');
+    var dropZone  = document.getElementById('drop-zone');
+    var form = document.getElementById('paste-form');
+    var submitButton = form.querySelector('button[type="submit"]');
+    var progress = document.getElementById('upload-progress');
+    var progressFill = document.getElementById('upload-progress-fill');
+    var uploadStatus = document.getElementById('upload-status');
+    var uploadPercent = document.getElementById('upload-percent');
+
+    fileInput.addEventListener('change', function() {
+      fileName.textContent = this.files[0] ? this.files[0].name : 'Click or drag a file here';
+      resetProgress();
+    });
+
+    ['dragenter', 'dragover'].forEach(function(evt) {
+      dropZone.addEventListener(evt, function(e) { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    });
+
+    ['dragleave', 'drop'].forEach(function(evt) {
+      dropZone.addEventListener(evt, function(e) {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        if (e.type === 'drop' && e.dataTransfer.files.length) {
+          var dt = new DataTransfer();
+          dt.items.add(e.dataTransfer.files[0]);
+          fileInput.files = dt.files;
+          fileName.textContent = e.dataTransfer.files[0].name;
+          resetProgress();
+        }
+      });
+    });
+
+    function resetProgress() {
+      progress.hidden = true;
+      progress.classList.remove('is-indeterminate');
+      progressFill.style.width = '0%';
+      uploadStatus.textContent = 'Uploading';
+      uploadPercent.textContent = '0%';
+    }
+
+    function setProgress(percent) {
+      var value = Math.max(0, Math.min(100, Math.round(percent)));
+      progressFill.style.width = value + '%';
+      uploadPercent.textContent = value + '%';
+    }
+
+    form.addEventListener('submit', function(e) {
+      if (!fileInput.files.length || !window.XMLHttpRequest || !window.FormData) {
+        return;
+      }
+
+      e.preventDefault();
+
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', form.action);
+      xhr.setRequestHeader('Accept', 'text/html');
+
+      progress.hidden = false;
+      progress.classList.remove('is-indeterminate');
+      setProgress(0);
+      uploadStatus.textContent = 'Uploading';
+      submitButton.disabled = true;
+
+      xhr.upload.addEventListener('progress', function(event) {
+        if (event.lengthComputable) {
+          progress.classList.remove('is-indeterminate');
+          setProgress((event.loaded / event.total) * 100);
+        } else {
+          progress.classList.add('is-indeterminate');
+          uploadPercent.textContent = '';
+        }
+      });
+
+      xhr.upload.addEventListener('load', function() {
+        setProgress(100);
+        uploadStatus.textContent = 'Processing';
+      });
+
+      xhr.addEventListener('load', function() {
+        if (xhr.status >= 200 && xhr.status < 400) {
+          window.location.assign(xhr.responseURL || '/');
+          return;
+        }
+
+        if ((xhr.getResponseHeader('content-type') || '').indexOf('text/html') !== -1) {
+          document.open();
+          document.write(xhr.responseText);
+          document.close();
+          return;
+        }
+
+        uploadStatus.textContent = 'Upload failed';
+        uploadPercent.textContent = xhr.status ? String(xhr.status) : '';
+        submitButton.disabled = false;
+      });
+
+      xhr.addEventListener('error', function() {
+        uploadStatus.textContent = 'Upload failed';
+        uploadPercent.textContent = '';
+        submitButton.disabled = false;
+      });
+
+      xhr.addEventListener('abort', function() {
+        uploadStatus.textContent = 'Upload canceled';
+        uploadPercent.textContent = '';
+        submitButton.disabled = false;
+      });
+
+      xhr.send(new FormData(form));
+    });
+  </script>
+</body>
+</html>

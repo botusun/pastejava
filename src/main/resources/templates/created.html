@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paste ready · Pastego</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/paste.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="home-link" href="/">Pastego</a>
+    <a class="new-link" href="/">New paste</a>
+  </header>
+  <main class="wrap">
+    <div class="burn-notice">
+      <span class="burn-dot"></span>
+      Burn after read - share this link. The content will be permanently deleted after the first view.
+    </div>
+    <section class="mast">
+      <div class="mast-info">
+        <h1 class="paste-title">Paste ready</h1>
+        <code class="share-url" id="share-url" th:text="${shareUrl}"></code>
+      </div>
+      <div class="actions">
+        <button class="button button-ghost" id="copy-btn">Copy link</button>
+      </div>
+    </section>
+    <section class="qr-card" aria-label="Share QR code">
+      <div class="qr-code" th:attr="data-qr=${shareUrl}"></div>
+      <div class="qr-copy">
+        <span>Scan to open</span>
+        <code id="qr-share-url" th:text="${shareUrl}"></code>
+      </div>
+    </section>
+  </main>
+  <script src="/static/qr.js"></script>
+  <script>
+    var copyBtn = document.getElementById('copy-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function() {
+        navigator.clipboard.writeText(document.getElementById('share-url').textContent.trim()).then(function() {
+          copyBtn.textContent = 'Copied!';
+          copyBtn.classList.add('copied');
+          setTimeout(function() { copyBtn.textContent = 'Copy link'; copyBtn.classList.remove('copied'); }, 2000);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

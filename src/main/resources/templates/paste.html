@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${paste.title} + ' · Pastego'">Pastego</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="/static/theme.js"></script>
+  <link id="hljs-light-theme" rel="stylesheet" href="/static/hljs/github.min.css" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)">
+  <link id="hljs-dark-theme" rel="stylesheet" href="/static/hljs/github-dark.min.css" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="/static/paste.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="home-link" href="/">Pastego</a>
+    <a class="new-link" href="/">New paste</a>
+  </header>
+  <main class="wrap">
+    <div class="burn-notice" th:if="${paste.burn}">
+      <span class="burn-dot"></span>
+      Burn after read - this paste will be permanently deleted after this view.
+    </div>
+    <section class="mast">
+      <div class="mast-info">
+        <h1 class="paste-title" th:text="${paste.title}">Untitled</h1>
+        <p class="meta">
+          <span class="meta-id" th:text="${paste.id}"></span>
+          <span><th:block th:text="${paste.shortType}"></th:block><th:block th:if="${!#strings.isEmpty(paste.language)}"> · <span class="meta-lang" th:text="${paste.language}"></span></th:block></span>
+          <span th:text="${paste.size} + ' bytes'"></span>
+          <span><time class="local-time" th:attr="datetime=${paste.createdIso}" th:text="${paste.createdIso}"></time></span>
+          <span class="meta-burn" th:if="${paste.burn}">burns after this view</span>
+          <span th:unless="${paste.burn}">expires <time class="local-time" th:attr="datetime=${paste.expiresIso}" th:text="${paste.expiresIso}"></time></span>
+        </p>
+      </div>
+      <div class="actions">
+        <button class="button button-ghost button-copy" id="copy-btn">Copy link</button>
+        <a class="button button-raw" th:href="${rawPath}">Raw file</a>
+      </div>
+    </section>
+
+    <section class="qr-card" aria-label="Share QR code">
+      <div class="qr-code" data-qr=""></div>
+      <div class="qr-copy">
+        <span>Scan to open</span>
+        <code th:text="${paste.id}"></code>
+      </div>
+    </section>
+
+    <section class="viewer">
+      <img class="image-preview" th:if="${paste.image}" th:src="${rawPath}" th:alt="${paste.title}">
+      <object class="pdf-preview" th:if="${paste.pdf}" th:attr="data=${rawPath}" type="application/pdf">
+        <p class="fallback">This browser could not render the PDF. <a th:href="${rawPath}">Open the raw file</a>.</p>
+      </object>
+      <div class="code-wrap" th:if="${paste.text}">
+        <div class="code-toolbar">
+          <label class="language-switch">
+            <span>Syntax</span>
+            <select id="language-switch" th:attr="data-current-language=${paste.language}">
+              <option value="">Auto</option>
+              <option value="bash">Bash</option>
+              <option value="c">C</option>
+              <option value="cpp">C++</option>
+              <option value="csharp">C#</option>
+              <option value="css">CSS</option>
+              <option value="diff">Diff</option>
+              <option value="go">Go</option>
+              <option value="html">HTML</option>
+              <option value="java">Java</option>
+              <option value="javascript">JavaScript</option>
+              <option value="json">JSON</option>
+              <option value="kotlin">Kotlin</option>
+              <option value="markdown">Markdown</option>
+              <option value="php">PHP</option>
+              <option value="python">Python</option>
+              <option value="ruby">Ruby</option>
+              <option value="rust">Rust</option>
+              <option value="sql">SQL</option>
+              <option value="swift">Swift</option>
+              <option value="typescript">TypeScript</option>
+              <option value="xml">XML</option>
+              <option value="yaml">YAML</option>
+            </select>
+          </label>
+          <button class="line-toggle" id="line-toggle" type="button" aria-pressed="false">Lines</button>
+          <button class="download-text" id="download-text-btn" type="button" th:attr="data-title=${paste.title},data-language=${paste.language}">Download</button>
+        </div>
+        <pre class="text-preview"><code th:class="${!#strings.isEmpty(paste.language)} ? 'language-' + ${paste.language} : null" th:attr="data-language=${paste.language}" th:text="${paste.content}"></code></pre>
+        <button class="copy-code" id="copy-code-btn" type="button">Copy</button>
+      </div>
+      <div class="fallback" th:if="${!paste.image && !paste.pdf && !paste.text}">
+        <p>No inline preview for this file type.</p>
+        <a class="button" th:href="${rawPath}">Download file</a>
+      </div>
+    </section>
+  </main>
+  <script src="/static/hljs/highlight.min.js"></script>
+  <script src="/static/time.js"></script>
+  <script src="/static/qr.js"></script>
+  <script src="/static/paste.js"></script>
+</body>
+</html>

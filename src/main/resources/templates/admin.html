@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin · Pastego</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/paste.css">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="home-link" href="/">Pastego</a>
+    <a class="new-link" href="/">New paste</a>
+  </header>
+  <main class="wrap">
+    <section class="mast admin-mast">
+      <div class="mast-info">
+        <h1 class="paste-title">Admin dashboard</h1>
+        <p class="meta">
+          <span th:text="${dashboard.stats.total} + ' active pastes'"></span>
+          <span th:text="${dashboard.stats.totalSize} + ' stored'"></span>
+          <span th:text="${dashboard.stats.expiring24h} + ' expiring in 24h'"></span>
+        </p>
+      </div>
+    </section>
+    <section class="admin-stats" aria-label="Admin stats">
+      <div class="admin-stat">
+        <span class="admin-stat-label">Text</span>
+        <strong th:text="${dashboard.stats.text}"></strong>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat-label">Files</span>
+        <strong th:text="${dashboard.stats.files}"></strong>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat-label">Locked</span>
+        <strong th:text="${dashboard.stats.protected}"></strong>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat-label">Burn</span>
+        <strong th:text="${dashboard.stats.burn}"></strong>
+      </div>
+    </section>
+    <section class="viewer admin-list">
+      <div class="admin-row" th:each="ap : ${dashboard.pastes}">
+        <div class="admin-main">
+          <a class="admin-title" th:href="'/p/' + ${ap.paste.id}" th:text="${ap.paste.title}"></a>
+          <div class="admin-badges">
+            <span class="admin-badge" th:if="${!#strings.isEmpty(ap.paste.language)}" th:text="${ap.paste.language}"></span>
+            <span class="admin-badge badge-burn" th:if="${ap.paste.burn}">burn</span>
+            <span class="admin-badge badge-lock" th:if="${ap.paste.protected}">locked</span>
+          </div>
+        </div>
+        <div class="admin-row-bottom">
+          <div class="admin-meta">
+            <code class="admin-id" th:text="${ap.paste.id}"></code>
+            <span class="admin-type" th:text="${ap.paste.shortType}"></span>
+            <span th:text="${ap.sizeShort}"></span>
+            <span><time class="local-time" th:attr="datetime=${ap.paste.createdIso}" th:text="${ap.paste.createdIso}"></time></span>
+            <span class="admin-expires">exp. <time class="local-time" th:attr="datetime=${ap.paste.expiresIso}" th:text="${ap.paste.expiresIso}"></time></span>
+          </div>
+          <form class="admin-delete" method="post" action="/admin">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="id" th:value="${ap.paste.id}">
+            <button type="submit" th:attr="aria-label='Delete ' + ${ap.paste.title}">Delete</button>
+          </form>
+        </div>
+      </div>
+      <p class="fallback admin-empty" th:if="${#lists.isEmpty(dashboard.pastes)}">No pastes yet.</p>
+    </section>
+  </main>
+  <script src="/static/time.js"></script>
+  <script>
+    document.querySelectorAll('.admin-delete').forEach(function(form) {
+      form.addEventListener('submit', function(event) {
+        var id = form.querySelector('input[name="id"]').value;
+        if (!window.confirm('Delete paste ' + id + '? This cannot be undone.')) {
+          event.preventDefault();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
