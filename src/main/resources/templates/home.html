@@ -22,7 +22,12 @@
         <span class="size-pill">10 MiB max</span>
       </div>
       <div class="error" th:if="${error}" th:text="${error}"></div>
+      <div class="error" id="client-error" hidden></div>
       <form id="paste-form" method="post" action="/" enctype="multipart/form-data">
+        <div class="field">
+          <label class="field-label" for="title">Title</label>
+          <input type="text" id="title" name="title" class="title-input" maxlength="120" placeholder="Optional title">
+        </div>
         <div class="field">
           <label class="field-label" for="content">Paste text</label>
           <textarea id="content" name="content" placeholder="Logs, code, notes..." autofocus></textarea>
@@ -30,15 +35,17 @@
         <div class="upload" id="drop-zone">
           <label class="file-label">
             <input type="file" name="file" id="file-input">
-            <span class="upload-icon" aria-hidden="true">
+            <span class="upload-icon" id="upload-icon" aria-hidden="true">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M10 13V4"/>
                 <path d="M6.5 7.5 10 4l3.5 3.5"/>
                 <path d="M4 13v2.5c0 .8.7 1.5 1.5 1.5h9c.8 0 1.5-.7 1.5-1.5V13"/>
               </svg>
             </span>
-            <span class="file-name" id="file-name">Click or drag a file here</span>
+            <img class="upload-thumb" id="upload-thumb" alt="" hidden>
+            <span class="file-name" id="file-name">Click, drag, or paste an image here</span>
           </label>
+          <button class="file-clear" id="file-clear" type="button" aria-label="Remove attached file" hidden>&times;</button>
         </div>
         <div class="upload-progress" id="upload-progress" hidden>
           <div class="upload-progress-top">
@@ -84,16 +91,22 @@
           </select>
         </div>
         <div class="form-options">
-          <label class="burn-check">
-            <input type="checkbox" name="burn" value="1">
-            Burn after reading
-          </label>
+          <div class="check-group">
+            <label class="burn-check">
+              <input type="checkbox" name="burn" value="1">
+              Burn after reading
+            </label>
+            <label class="e2e-check" id="e2e-label">
+              <input type="checkbox" id="e2e-checkbox">
+              Encrypt in browser (E2E)
+            </label>
+          </div>
           <label class="pass-label">
             <svg class="pass-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="8" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
             <input class="pass-input" type="password" name="password" placeholder="Password (optional)">
           </label>
         </div>
-        <p class="form-hint">Max 10 MiB · Files auto-detect language</p>
+        <p class="form-hint">Max 10 MiB · Files auto-detect language · <kbd id="submit-shortcut">Ctrl+Enter</kbd> to publish</p>
       </form>
     </main>
 
@@ -115,6 +128,7 @@
       </div>
     </section>
   </div>
+  <script src="/static/e2e.js"></script>
   <script>
     (function() {
       var pre = document.querySelector('.cli');
@@ -132,6 +146,9 @@
 
     var fileInput = document.getElementById('file-input');
     var fileName  = document.getElementById('file-name');
+    var fileClear = document.getElementById('file-clear');
+    var uploadIcon = document.getElementById('upload-icon');
+    var uploadThumb = document.getElementById('upload-thumb');
     var dropZone  = document.getElementById('drop-zone');
     var form = document.getElementById('paste-form');
     var submitButton = form.querySelector('button[type="submit"]');
@@ -139,10 +156,143 @@
     var progressFill = document.getElementById('upload-progress-fill');
     var uploadStatus = document.getElementById('upload-status');
     var uploadPercent = document.getElementById('upload-percent');
+    var submitShortcut = document.getElementById('submit-shortcut');
+    var e2eCheckbox = document.getElementById('e2e-checkbox');
+    var e2eLabel = document.getElementById('e2e-label');
+    var clientError = document.getElementById('client-error');
+    var defaultFilePrompt = 'Click, drag, or paste an image here';
+    var previewUrl = null;
+    var pasteFlashTimer = null;
+
+    if (e2eCheckbox && (!window.PastegoE2E || !window.PastegoE2E.isSupported())) {
+      e2eCheckbox.disabled = true;
+      if (e2eLabel) {
+        e2eLabel.title = 'Requires HTTPS or localhost (Web Crypto API)';
+        e2eLabel.classList.add('is-disabled');
+      }
+    }
+
+    function showClientError(msg) {
+      if (!clientError) {
+        return;
+      }
+      if (!msg) {
+        clientError.hidden = true;
+        clientError.textContent = '';
+        return;
+      }
+      clientError.textContent = msg;
+      clientError.hidden = false;
+    }
+
+    if (submitShortcut && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '')) {
+      submitShortcut.textContent = '⌘+Enter';
+    }
+
+    function revokePreviewUrl() {
+      if (previewUrl) {
+        window.URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+    }
+
+    function renderSelectedFile(file) {
+      revokePreviewUrl();
+      if (!file) {
+        fileName.textContent = defaultFilePrompt;
+        dropZone.classList.remove('has-file');
+        fileClear.hidden = true;
+        uploadThumb.hidden = true;
+        uploadThumb.removeAttribute('src');
+        uploadIcon.hidden = false;
+        resetProgress();
+        return;
+      }
+
+      fileName.textContent = file.name;
+      dropZone.classList.add('has-file');
+      fileClear.hidden = false;
+
+      if (file.type && file.type.indexOf('image/') === 0 && window.URL && window.URL.createObjectURL) {
+        previewUrl = window.URL.createObjectURL(file);
+        uploadThumb.src = previewUrl;
+        uploadThumb.hidden = false;
+        uploadIcon.hidden = true;
+      } else {
+        uploadThumb.hidden = true;
+        uploadThumb.removeAttribute('src');
+        uploadIcon.hidden = false;
+      }
+      resetProgress();
+    }
+
+    function attachFile(file) {
+      if (!file) {
+        fileInput.value = '';
+        renderSelectedFile(null);
+        return;
+      }
+      var dt = new DataTransfer();
+      dt.items.add(file);
+      fileInput.files = dt.files;
+      renderSelectedFile(file);
+    }
+
+    function extensionFromMime(type) {
+      var map = {
+        'image/png': 'png',
+        'image/jpeg': 'jpg',
+        'image/gif': 'gif',
+        'image/webp': 'webp',
+        'image/svg+xml': 'svg',
+        'image/bmp': 'bmp',
+        'image/avif': 'avif'
+      };
+      return map[type] || 'png';
+    }
+
+    function extractClipboardImage(clipboardData) {
+      if (!clipboardData) {
+        return null;
+      }
+      if (clipboardData.items) {
+        for (var i = 0; i < clipboardData.items.length; i += 1) {
+          var item = clipboardData.items[i];
+          if (item.kind === 'file' && item.type && item.type.indexOf('image/') === 0) {
+            var file = item.getAsFile();
+            if (file) {
+              return file;
+            }
+          }
+        }
+      }
+      if (clipboardData.files) {
+        for (var j = 0; j < clipboardData.files.length; j += 1) {
+          var f = clipboardData.files[j];
+          if (f.type && f.type.indexOf('image/') === 0) {
+            return f;
+          }
+        }
+      }
+      return null;
+    }
+
+    function normalizeClipboardImage(file) {
+      if (file.name && file.name.trim()) {
+        return file;
+      }
+      var name = 'pasted-image.' + extensionFromMime(file.type);
+      return new File([file], name, { type: file.type || 'image/png' });
+    }
 
     fileInput.addEventListener('change', function() {
-      fileName.textContent = this.files[0] ? this.files[0].name : 'Click or drag a file here';
-      resetProgress();
+      renderSelectedFile(this.files[0] || null);
+    });
+
+    fileClear.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      attachFile(null);
     });
 
     ['dragenter', 'dragover'].forEach(function(evt) {
@@ -154,14 +304,40 @@
         e.preventDefault();
         dropZone.classList.remove('drag-over');
         if (e.type === 'drop' && e.dataTransfer.files.length) {
-          var dt = new DataTransfer();
-          dt.items.add(e.dataTransfer.files[0]);
-          fileInput.files = dt.files;
-          fileName.textContent = e.dataTransfer.files[0].name;
-          resetProgress();
+          attachFile(e.dataTransfer.files[0]);
         }
       });
     });
+
+    document.addEventListener('paste', function(e) {
+      var imageFile = extractClipboardImage(e.clipboardData);
+      if (!imageFile) {
+        return;
+      }
+      e.preventDefault();
+      attachFile(normalizeClipboardImage(imageFile));
+      dropZone.classList.add('pasted');
+      clearTimeout(pasteFlashTimer);
+      pasteFlashTimer = setTimeout(function() {
+        dropZone.classList.remove('pasted');
+      }, 650);
+    });
+
+    form.addEventListener('keydown', function(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        if (submitButton.disabled) {
+          return;
+        }
+        if (typeof form.requestSubmit === 'function') {
+          form.requestSubmit();
+        } else {
+          submitButton.click();
+        }
+      }
+    });
+
+    window.addEventListener('pagehide', revokePreviewUrl);
 
     function resetProgress() {
       progress.hidden = true;
@@ -177,13 +353,7 @@
       uploadPercent.textContent = value + '%';
     }
 
-    form.addEventListener('submit', function(e) {
-      if (!fileInput.files.length || !window.XMLHttpRequest || !window.FormData) {
-        return;
-      }
-
-      e.preventDefault();
-
+    function sendFormWithProgress(formData, hashSuffix) {
       var xhr = new XMLHttpRequest();
       xhr.open('POST', form.action);
       xhr.setRequestHeader('Accept', 'text/html');
@@ -211,7 +381,8 @@
 
       xhr.addEventListener('load', function() {
         if (xhr.status >= 200 && xhr.status < 400) {
-          window.location.assign(xhr.responseURL || '/');
+          var target = (xhr.responseURL || '/').split('#')[0];
+          window.location.assign(hashSuffix ? target + hashSuffix : target);
           return;
         }
 
@@ -239,7 +410,93 @@
         submitButton.disabled = false;
       });
 
-      xhr.send(new FormData(form));
+      xhr.send(formData);
+    }
+
+    form.addEventListener('submit', function(e) {
+      showClientError('');
+
+      if (e2eCheckbox && e2eCheckbox.checked) {
+        e.preventDefault();
+        var file = fileInput.files[0];
+        var titleInput = document.getElementById('title');
+        var contentInput = document.getElementById('content');
+        var langSelect = form.querySelector('select[name="language"]');
+        var ttlSelect = form.querySelector('select[name="ttl"]');
+        var burnInput = form.querySelector('input[name="burn"]');
+        var passInput = form.querySelector('input[name="password"]');
+        var rawTitle = titleInput ? titleInput.value.trim() : '';
+        var rawText = contentInput ? contentInput.value : '';
+
+        if (!file && !rawText.trim()) {
+          showClientError('Content or file is required');
+          return;
+        }
+
+        submitButton.disabled = true;
+        progress.hidden = false;
+        progress.classList.add('is-indeterminate');
+        uploadStatus.textContent = 'Encrypting';
+        uploadPercent.textContent = '';
+
+        var payloadPromise;
+        if (file) {
+          payloadPromise = file.arrayBuffer().then(function(buf) {
+            return {
+              v: 1,
+              kind: 'file',
+              title: rawTitle || file.name,
+              filename: file.name,
+              mime: file.type || 'application/octet-stream',
+              data: window.PastegoE2E.bytesToBase64(new Uint8Array(buf))
+            };
+          });
+        } else {
+          payloadPromise = Promise.resolve({
+            v: 1,
+            kind: 'text',
+            title: rawTitle || 'Untitled',
+            language: langSelect ? langSelect.value : '',
+            text: rawText
+          });
+        }
+
+        payloadPromise
+          .then(function(payload) {
+            return window.PastegoE2E.encryptPayload(payload);
+          })
+          .then(function(result) {
+            var encodedBytes = new TextEncoder().encode(result.envelope).length;
+            if (encodedBytes > 10 * 1024 * 1024) {
+              throw new Error('Encrypted payload exceeds the 10 MiB limit.');
+            }
+            var fd = new FormData();
+            fd.append('title', 'Encrypted paste');
+            fd.append('content', result.envelope);
+            fd.append('ttl', ttlSelect ? ttlSelect.value : '7d');
+            fd.append('language', '');
+            if (burnInput && burnInput.checked) {
+              fd.append('burn', '1');
+            }
+            if (passInput && passInput.value) {
+              fd.append('password', passInput.value);
+            }
+            sendFormWithProgress(fd, '#e2e=' + result.key);
+          })
+          .catch(function(err) {
+            resetProgress();
+            submitButton.disabled = false;
+            showClientError(err && err.message ? err.message : 'Encryption failed');
+          });
+        return;
+      }
+
+      if (!fileInput.files.length || !window.XMLHttpRequest || !window.FormData) {
+        return;
+      }
+
+      e.preventDefault();
+      sendFormWithProgress(new FormData(form), '');
     });
   </script>
 </body>

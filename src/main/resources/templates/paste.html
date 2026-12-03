@@ -23,6 +23,10 @@
       <span class="burn-dot"></span>
       Burn after read - this paste will be permanently deleted after this view.
     </div>
+    <div class="e2e-notice" id="e2e-notice" hidden>
+      <span class="e2e-dot"></span>
+      <span id="e2e-notice-text">End-to-end encrypted in your browser — the server only stores ciphertext.</span>
+    </div>
     <section class="mast">
       <div class="mast-info">
         <h1 class="paste-title" th:text="${paste.title}">Untitled</h1>
@@ -85,6 +89,7 @@
             </select>
           </label>
           <button class="line-toggle" id="line-toggle" type="button" aria-pressed="false">Lines</button>
+          <button class="wrap-toggle" id="wrap-toggle" type="button" aria-pressed="false">Wrap</button>
           <button class="download-text" id="download-text-btn" type="button" th:attr="data-title=${paste.title},data-language=${paste.language}">Download</button>
         </div>
         <pre class="text-preview"><code th:class="${!#strings.isEmpty(paste.language)} ? 'language-' + ${paste.language} : null" th:attr="data-language=${paste.language}" th:text="${paste.content}"></code></pre>
@@ -99,6 +104,7 @@
   <script src="/static/hljs/highlight.min.js"></script>
   <script src="/static/time.js"></script>
   <script src="/static/qr.js"></script>
+  <script src="/static/e2e.js"></script>
   <script src="/static/paste.js"></script>
 </body>
 </html>

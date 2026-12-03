@@ -40,6 +40,29 @@
   </main>
   <script src="/static/qr.js"></script>
   <script>
+    (function() {
+      var hash = window.location.hash || '';
+      if (hash.indexOf('#e2e=') === 0) {
+        var shareEl = document.getElementById('share-url');
+        var qrShareEl = document.getElementById('qr-share-url');
+        var qrNode = document.querySelector('[data-qr]');
+        if (shareEl) {
+          var fullUrl = shareEl.textContent.trim() + hash;
+          shareEl.textContent = fullUrl;
+          if (qrShareEl) {
+            qrShareEl.textContent = fullUrl;
+          }
+          if (qrNode) {
+            qrNode.setAttribute('data-qr', fullUrl);
+            qrNode.hidden = false;
+            if (window.PastegoQR && window.PastegoQR.renderAll) {
+              window.PastegoQR.renderAll();
+            }
+          }
+        }
+      }
+    })();
+
     var copyBtn = document.getElementById('copy-btn');
     if (copyBtn) {
       copyBtn.addEventListener('click', function() {

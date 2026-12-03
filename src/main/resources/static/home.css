@@ -298,6 +298,8 @@ body {
   font: 500 0.72rem/1 var(--mono);
 }
 
+.error[hidden] { display: none; }
+
 .error {
   margin-bottom: 16px;
   padding: 12px 15px;
@@ -331,6 +333,29 @@ input, textarea, button, select { font: inherit; }
   text-transform: uppercase;
 }
 
+.title-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  caret-color: var(--accent);
+  font: 500 0.92rem/1 var(--sans);
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.title-input:hover { border-color: var(--line-strong); }
+
+.title-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.title-input::placeholder { color: var(--muted); opacity: 0.72; font-weight: 400; }
+
 textarea {
   width: 100%;
   min-height: clamp(240px, 38vh, 360px);
@@ -358,6 +383,9 @@ textarea::placeholder { color: var(--muted); opacity: 0.72; }
 
 .upload {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 13px 16px;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-sm);
@@ -371,15 +399,26 @@ textarea::placeholder { color: var(--muted); opacity: 0.72; }
   background: var(--accent-soft);
 }
 
-.upload.drag-over {
+.upload.drag-over,
+.upload.pasted {
   border-color: var(--accent);
   border-style: solid;
   background: var(--accent-soft);
   box-shadow: var(--focus-ring);
 }
 
+.upload.has-file {
+  border-style: solid;
+  border-color: var(--line-strong);
+}
+
+.upload.has-file .file-name {
+  color: var(--ink);
+}
+
 .file-label {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 13px;
   min-width: 0;
@@ -387,6 +426,42 @@ textarea::placeholder { color: var(--muted); opacity: 0.72; }
 }
 
 .file-label input[type="file"] { display: none; }
+
+.upload-icon[hidden],
+.upload-thumb[hidden],
+.file-clear[hidden] { display: none; }
+
+.upload-thumb {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--surface);
+}
+
+.file-clear {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+  font: 500 1rem/1 var(--sans);
+  cursor: pointer;
+  transition: border-color 150ms, color 150ms, background 150ms;
+}
+
+.file-clear:hover {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
 
 .upload-icon {
   display: grid;
@@ -545,7 +620,15 @@ select:focus {
   align-items: center;
 }
 
-.burn-check {
+.check-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.burn-check,
+.e2e-check {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -558,8 +641,11 @@ select:focus {
 }
 
 .burn-check:hover { color: var(--danger); }
+.e2e-check:hover { color: var(--accent-strong); }
+.e2e-check.is-disabled { opacity: 0.5; cursor: not-allowed; }
 
-.burn-check input[type="checkbox"] {
+.burn-check input[type="checkbox"],
+.e2e-check input[type="checkbox"] {
   width: 16px;
   height: 16px;
   flex: 0 0 auto;
@@ -615,6 +701,15 @@ select:focus {
   margin: 2px 0 0;
   color: var(--muted);
   font: 400 0.75rem/1.4 var(--mono);
+}
+
+.form-hint kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 500 0.72rem/1.2 var(--mono);
 }
 
 /* ---------- Light theme (Paper) ---------- */

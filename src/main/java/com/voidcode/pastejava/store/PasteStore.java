@@ -253,6 +253,18 @@ public class PasteStore {
 		}
 	}
 
+	public boolean isHealthy() {
+		try {
+			Integer result = jdbc.queryForObject("SELECT 1", Integer.class);
+			Path filesDir = dir.resolve("files");
+			return result != null && result == 1 && Files.isDirectory(filesDir) && Files.isWritable(filesDir);
+		}
+		catch (RuntimeException ex) {
+			log.warn("health check failed: {}", ex.toString());
+			return false;
+		}
+	}
+
 	public void deleteExpired() {
 		lock.lock();
 		try {
