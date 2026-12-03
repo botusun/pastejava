@@ -13,29 +13,11 @@
 </head>
 <body>
   <div class="page">
-    <header class="hero">
-      <span class="eyebrow">Self-hosted · CLI &amp; Browser</span>
-      <h1 class="title">Paste it. <em>Share</em> it.<br>Let it <em>vanish</em>.</h1>
-      <p class="lede">Post from a terminal or from the browser. Raw bodies from <code>curl</code> work directly; browser uploads land on a shareable page with a QR code and a direct link.</p>
-      <div class="hero-tags">
-        <span class="tag">Text</span>
-        <span class="tag">Files</span>
-        <span class="tag">TTL expiry</span>
-        <span class="tag">Burn after read</span>
-        <span class="tag">Password lock</span>
-      </div>
-      <div class="cli-wrap">
-        <pre class="cli">curl -F 'file=@example.txt' \
-  https://paste.voidcode.com/</pre>
-        <button class="copy-cli" type="button">Copy</button>
-      </div>
-    </header>
-
     <main class="composer">
       <div class="composer-head">
         <div>
-          <span class="form-kicker">Create</span>
-          <h2>New paste</h2>
+          <span class="form-kicker">Pastego · New paste</span>
+          <h1>Paste it. <em>Share</em> it.</h1>
         </div>
         <span class="size-pill">10 MiB max</span>
       </div>
@@ -43,7 +25,7 @@
       <form id="paste-form" method="post" action="/" enctype="multipart/form-data">
         <div class="field">
           <label class="field-label" for="content">Paste text</label>
-          <textarea id="content" name="content" placeholder="Logs, code, notes..."></textarea>
+          <textarea id="content" name="content" placeholder="Logs, code, notes..." autofocus></textarea>
         </div>
         <div class="upload" id="drop-zone">
           <label class="file-label">
@@ -114,6 +96,24 @@
         <p class="form-hint">Max 10 MiB · Files auto-detect language</p>
       </form>
     </main>
+
+    <section class="hero" aria-label="About Pastego">
+      <span class="eyebrow">Self-hosted · CLI &amp; Browser</span>
+      <h2 class="title">Paste it. <em>Share</em> it. Let it <em>vanish</em>.</h2>
+      <p class="lede">Post from a terminal or from the browser. Raw bodies from <code>curl</code> work directly; browser uploads land on a shareable page with a QR code and a direct link.</p>
+      <div class="hero-tags">
+        <span class="tag">Text</span>
+        <span class="tag">Files</span>
+        <span class="tag">TTL expiry</span>
+        <span class="tag">Burn after read</span>
+        <span class="tag">Password lock</span>
+      </div>
+      <div class="cli-wrap">
+        <pre class="cli">curl -F 'file=@example.txt' \
+  https://paste.voidcode.com/</pre>
+        <button class="copy-cli" type="button">Copy</button>
+      </div>
+    </section>
   </div>
   <script>
     (function() {

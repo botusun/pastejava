@@ -87,20 +87,25 @@ body {
 .page {
   position: relative;
   z-index: 1;
-  width: min(100% - 36px, 860px);
+  width: min(100% - 40px, 1180px);
   margin: 0 auto;
-  padding: clamp(56px, 9vh, 96px) 0 84px;
+  padding: clamp(32px, 5vh, 56px) 0 72px;
   display: grid;
-  gap: clamp(32px, 5vw, 48px);
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.95fr);
+  align-items: start;
+  gap: clamp(28px, 4vw, 48px);
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero (secondary sidebar column) ---------- */
 
 .hero {
+  position: sticky;
+  top: 32px;
   display: grid;
-  justify-items: center;
-  gap: 18px;
-  text-align: center;
+  justify-items: start;
+  gap: 16px;
+  padding-top: 6px;
+  text-align: left;
 }
 
 .eyebrow {
@@ -126,14 +131,14 @@ body {
 }
 
 .title {
-  margin: 4px 0 0;
-  max-width: 18ch;
+  margin: 2px 0 0;
+  max-width: 24ch;
   font-family: var(--display);
-  font-size: clamp(2.5rem, 6.8vw, 4.35rem);
+  font-size: clamp(1.55rem, 3.4vw, 2.15rem);
   font-weight: 500;
   font-optical-sizing: auto;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
@@ -164,7 +169,7 @@ body {
 .hero-tags {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 7px;
 }
 
@@ -188,13 +193,13 @@ body {
 
 .cli-wrap {
   position: relative;
-  width: min(580px, 100%);
-  margin-top: 8px;
+  width: 100%;
+  margin-top: 4px;
 }
 
 .cli {
   margin: 0;
-  padding: 16px 92px 16px 20px;
+  padding: 15px 82px 15px 16px;
   border: 1px solid var(--line);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius-sm);
@@ -266,14 +271,21 @@ body {
   text-transform: uppercase;
 }
 
-.composer-head h2 {
+.composer-head h1 {
   margin: 0;
   font-family: var(--display);
-  font-size: 1.7rem;
+  font-size: clamp(1.85rem, 3.2vw, 2.25rem);
   font-weight: 500;
+  font-optical-sizing: auto;
   line-height: 1.08;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--ink);
+}
+
+.composer-head h1 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
 }
 
 .size-pill {
@@ -321,8 +333,8 @@ input, textarea, button, select { font: inherit; }
 
 textarea {
   width: 100%;
-  min-height: clamp(220px, 34vh, 320px);
-  min-height: clamp(220px, 34dvh, 320px);
+  min-height: clamp(240px, 38vh, 360px);
+  min-height: clamp(240px, 38dvh, 360px);
   resize: vertical;
   padding: 15px 16px;
   border: 1px solid var(--line);
@@ -683,10 +695,29 @@ select:focus {
 
 /* ---------- Responsive ---------- */
 
+@media (max-width: 1360px) {
+  .page {
+    padding-top: 66px;
+  }
+}
+
+@media (max-width: 920px) {
+  .page {
+    width: min(100% - 36px, 760px);
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    position: static;
+    padding-top: clamp(24px, 4vw, 36px);
+    border-top: 1px solid var(--line);
+  }
+}
+
 @media (max-width: 560px) {
   .page {
     width: calc(100% - 24px);
-    padding-top: clamp(50px, 8vh, 72px);
+    padding-top: 64px;
   }
 
   .composer { padding: 20px; }
