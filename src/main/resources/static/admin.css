@@ -1,4 +1,4 @@
-/* Pastego — aurora glass theme (admin) */
+/* Pastego — editorial ink & paper theme (admin) */
 
 .admin-mast { align-items: center; }
 
@@ -9,42 +9,43 @@
 }
 
 .admin-login {
-  width: min(430px, 100%);
+  width: min(410px, 100%);
   margin: 0 auto;
   padding: clamp(24px, 5vw, 34px);
+  border-top: 2px solid var(--accent);
   text-align: center;
 }
 
 .admin-login-mark {
   position: relative;
-  width: 54px;
-  height: 54px;
+  width: 48px;
+  height: 48px;
   margin: 0 auto 16px;
-  border-radius: 17px;
-  background: var(--grad);
-  box-shadow: 0 10px 28px rgba(109, 78, 233, 0.4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
 }
 
 .admin-login-mark::before,
 .admin-login-mark::after {
   content: "";
   position: absolute;
-  left: 15px;
-  right: 15px;
-  height: 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95);
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
 }
 
-.admin-login-mark::before { top: 20px; }
-.admin-login-mark::after { top: 30px; opacity: 0.55; }
+.admin-login-mark::before { top: 18px; }
+.admin-login-mark::after { top: 27px; opacity: 0.45; }
 
 .admin-login h1 {
   margin: 0 0 20px;
   color: var(--ink);
   font-family: var(--display);
-  font-size: 1.35rem;
-  font-weight: 700;
+  font-size: 1.7rem;
+  font-weight: 500;
   letter-spacing: -0.02em;
 }
 
@@ -56,23 +57,25 @@
 
 .admin-login label {
   color: var(--muted);
-  font: 600 0.73rem/1 var(--sans);
+  font: 500 0.7rem/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .admin-login input {
   width: 100%;
-  min-height: 46px;
-  padding: 0 17px;
+  min-height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--ink);
   caret-color: var(--accent);
-  font: 500 1rem/1.2 var(--sans);
-  transition: border-color 160ms, box-shadow 160ms;
+  font: 400 0.95rem/1.2 var(--sans);
+  transition: border-color 150ms, box-shadow 150ms;
 }
+
+.admin-login input:hover { border-color: var(--line-strong); }
 
 .admin-login input:focus {
   outline: none;
@@ -81,65 +84,55 @@
 }
 
 .admin-login button {
-  min-height: 46px;
+  min-height: 44px;
   margin-top: 4px;
   padding: 0 18px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--grad);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
   color: var(--accent-ink);
   cursor: pointer;
-  font: 700 0.92rem/1 var(--display);
+  font: 600 0.9rem/1 var(--sans);
   letter-spacing: 0.01em;
-  box-shadow: 0 8px 22px rgba(109, 78, 233, 0.35);
-  transition: box-shadow 160ms, transform 160ms;
+  transition: background 150ms, transform 150ms;
 }
 
 .admin-login button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 30px rgba(109, 78, 233, 0.5);
+  background: var(--accent-hover);
+}
+
+.admin-login button:active {
+  transform: translateY(1px);
 }
 
 .admin-login-error {
   margin: -6px 0 14px;
   color: var(--danger);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
 }
 
 .admin-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 13px;
+  gap: 12px;
 }
 
 .admin-stat {
   position: relative;
   min-width: 0;
-  padding: 19px 22px;
+  padding: 18px 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   box-shadow: var(--shadow);
   overflow: hidden;
-}
-
-.admin-stat::after {
-  content: "";
-  position: absolute;
-  inset: -1px -1px auto;
-  height: 3px;
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: var(--grad);
-  opacity: 0.9;
 }
 
 .admin-stat-label {
   display: block;
   margin-bottom: 8px;
   color: var(--muted);
-  font: 600 0.68rem/1 var(--sans);
+  font: 500 0.68rem/1 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -147,14 +140,12 @@
 .admin-stat strong {
   display: block;
   font-family: var(--display);
-  font-size: 1.7rem;
-  font-weight: 700;
-  line-height: 1.1;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.05;
   overflow-wrap: anywhere;
-  background: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .admin-list {
@@ -165,7 +156,7 @@
 .admin-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: 7px;
   padding: 16px 22px;
   border-bottom: 1px solid var(--line);
   transition: background 140ms;
@@ -188,7 +179,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--ink);
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 600;
   text-decoration: none;
   text-overflow: ellipsis;
@@ -206,20 +197,22 @@
 }
 
 .admin-badge {
-  padding: 3px 10px;
-  border-radius: 999px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
   background: var(--accent-soft);
   color: var(--accent-strong);
-  font-size: 0.68rem;
-  font-weight: 600;
+  font: 500 0.68rem/1.3 var(--mono);
 }
 
 .badge-burn {
+  border-color: rgba(248, 113, 113, 0.3);
   background: var(--danger-soft);
   color: var(--danger);
 }
 
 .badge-lock {
+  border-color: rgba(229, 160, 68, 0.3);
   background: var(--amber-soft);
   color: var(--amber);
 }
@@ -239,7 +232,7 @@
   min-width: 0;
   gap: 0;
   color: var(--muted);
-  font: 450 12px/1.6 var(--sans);
+  font: 400 12px/1.6 var(--sans);
 }
 
 .admin-meta > * {
@@ -250,16 +243,16 @@
 .admin-meta > * + *::before {
   content: "·";
   margin: 0 7px;
-  opacity: 0.5;
+  opacity: 0.45;
 }
 
 .admin-id {
   font-family: var(--mono);
   font-size: 11px;
-  opacity: 0.75;
+  color: var(--ink-2);
 }
 
-.admin-expires { opacity: 0.75; }
+.admin-expires { opacity: 0.8; }
 
 .admin-delete {
   margin: 0;
@@ -267,14 +260,16 @@
 }
 
 .admin-delete button {
-  min-height: 32px;
-  padding: 0 14px;
-  border: 1px solid rgba(251, 113, 133, 0.4);
-  border-radius: 999px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 4px;
   background: transparent;
   color: var(--danger);
   cursor: pointer;
-  font: 600 12px/1 var(--sans);
+  font: 500 11.5px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   transition: background 150ms, border-color 150ms;
 }
 
